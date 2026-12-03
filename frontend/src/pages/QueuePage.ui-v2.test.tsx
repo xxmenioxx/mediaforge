@@ -139,6 +139,19 @@ describe('Queue V2 workspace', () => {
     expect(within(running).getByLabelText('Queue stage: preparing workspace').classList.contains('MuiChip-colorInfo')).toBe(true);
   });
 
+  it('does not let a locked drag handle start a text selection across the row', async () => {
+    mockQueueApi([job(1, 'queued'), job(2, 'running')]);
+    renderQueue();
+
+    const running = await screen.findByTestId('queue-job-2');
+    const lockedHandle = within(running).getByRole('button', { name: 'Reorder job-2.mkv' });
+    expect(lockedHandle.hasAttribute('disabled')).toBe(true);
+    expect(getComputedStyle(screen.getByTestId('queue-job-2-handle')).userSelect).toBe('none');
+    expect(getComputedStyle(screen.getByTestId('queue-job-1-handle')).userSelect).toBe('none');
+    expect(within(screen.getByTestId('queue-job-1')).getByRole('button', { name: 'Reorder job-1.mkv' }).getAttribute('draggable')).toBe('true');
+    expect(running.getAttribute('data-selected')).toBe('false');
+  });
+
   it('keeps status and worker filter query behavior and opens the selected job details', async () => {
     const user = userEvent.setup();
     mockQueueApi([job(1, 'queued'), job(2, 'running')]);
