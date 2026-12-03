@@ -754,12 +754,13 @@ function FlatJobRow({
       }}
     >
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '32px minmax(0, 1fr)', lg: '32px minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(130px, 0.7fr) auto' }, gap: { xs: 0.75, sm: 1 }, alignItems: 'center' }}>
+        {/* A locked (disabled) handle has pointer-events: none, so pressing and dragging on it would start a browser text selection across the row. */}
         <Tooltip title={job.status === 'queued' ? 'Drag to reorder' : 'Only queued jobs can be reordered'}>
-          <span>
+          <Box component="span" data-testid={`queue-job-${job.id}-handle`} sx={{ userSelect: 'none' }}>
             <IconButton draggable={job.status === 'queued' && !isUpdating} onDragStart={onDragStart} onDragEnd={onDragEnd} disabled={job.status !== 'queued' || isUpdating} size="small" aria-label={`Reorder ${mediaName}`} sx={{ cursor: job.status === 'queued' ? 'grab' : 'default' }}>
               <DragIndicatorIcon fontSize="small" />
             </IconButton>
-          </span>
+          </Box>
         </Tooltip>
         <Stack spacing={0.4} sx={{ minWidth: 0 }}>
           <Typography fontWeight={700} variant="body2" noWrap title={mediaName}>
